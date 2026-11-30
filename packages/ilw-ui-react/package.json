@@ -33,7 +33,7 @@
     "@phosphor-icons/react": "2.1.10",
     "@tanstack/react-table": "9.3.1",
     "@tanstack/table-core": "9.3.1",
-    "@zag-js/combobox": "1.46.0",
-    "@zag-js/react": "1.46.0"
+    "@zag-js/combobox": "1.49.0",
+    "@zag-js/react": "1.49.0"
   }
 }
