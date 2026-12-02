@@ -24,6 +24,7 @@
     name,
     options,
     multiple = false,
+    compact = false,
     value = $bindable(),
     description,
     error,
@@ -41,6 +42,8 @@
     options: ChipOption[];
     /** Checkboxes (pick any) instead of radios (pick one). */
     multiple?: boolean;
+    /** The small variant (`ilw-chips-compact` on the fieldset), for toolbars and dense filter rows. */
+    compact?: boolean;
     /** The checked value (radios; undefined for none) or values (checkboxes). Bindable. */
     value?: string | string[];
     /** Help text under the chips, read as the group's description. */
@@ -73,7 +76,7 @@
 </script>
 
 <fieldset
-  class={['ilw-chips', className]}
+  class={['ilw-chips', compact && 'ilw-chips-compact', className]}
   {id}
   role={multiple ? undefined : 'radiogroup'}
   aria-describedby={describedby}

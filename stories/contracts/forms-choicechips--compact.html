@@ -1,0 +1,38 @@
+<div class="ilw-page ilw-format" id="top" tabindex="-1">
+  <a class="ilw-skip-link" href="#main-content">Skip to main content</a>
+  <main id="main-content" tabindex="-1">
+    <h2>Course sections</h2>
+    <p>Every section offered in the term, one row each. Pick the columns to show and the term to list.</p>
+    <fieldset aria-describedby="ilw-chips-{1}-description" class="ilw-chips ilw-chips-compact" id="ilw-chips-{1}">
+      <legend>Show columns</legend>
+      <label class="ilw-chip">
+        <input name="columns" type="checkbox" .checked .value="instructor">
+        Instructor</label><label class="ilw-chip">
+        <input name="columns" type="checkbox" .checked .value="room">
+        Room</label><label class="ilw-chip">
+        <input name="columns" type="checkbox" .checked .value="days">
+        Days</label><label class="ilw-chip">
+        <input name="columns" type="checkbox" .value="time">
+        Time</label><label class="ilw-chip">
+        <input name="columns" type="checkbox" .value="credits">
+        Credits</label><label class="ilw-chip">
+        <input name="columns" type="checkbox" .value="enrolled">
+        Enrolled</label><label class="ilw-chip">
+        <input disabled name="columns" type="checkbox" .value="waitlist">
+        Waitlist</label>
+      <p class="ilw-input-description" id="ilw-chips-{1}-description">Columns you hide stay in the CSV export.</p>
+    </fieldset>
+    <p>Chosen: <output data-testid="chosen">instructor, days, room</output> (changes: <span data-testid="changes">[instructor days room]</span>)</p>
+    <fieldset class="ilw-chips ilw-chips-compact" id="ilw-chips-{2}" role="radiogroup">
+      <legend>Term</legend>
+      <label class="ilw-chip">
+        <input name="term" type="radio" .value="fa26">
+        Fall 2026</label><label class="ilw-chip">
+        <input name="term" type="radio" .checked .value="sp27">
+        Spring 2027</label><label class="ilw-chip">
+        <input name="term" type="radio" .value="su27">
+        Summer 2027</label>
+    </fieldset>
+    <p>Chosen: <output data-testid="chosen">sp27</output> (changes: <span data-testid="changes">sp27</span>)</p>
+  </main>
+</div>

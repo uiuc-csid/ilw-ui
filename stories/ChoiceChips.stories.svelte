@@ -36,7 +36,42 @@
     { value: 'grade', label: 'Grades', disabled: true },
   ];
 
+  // A data table's optional columns and a term filter, for the compact toolbar.
+  const columns = [
+    { value: 'instructor', label: 'Instructor' },
+    { value: 'room', label: 'Room' },
+    { value: 'days', label: 'Days' },
+    { value: 'time', label: 'Time' },
+    { value: 'credits', label: 'Credits' },
+    { value: 'enrolled', label: 'Enrolled' },
+    { value: 'waitlist', label: 'Waitlist', disabled: true },
+  ];
+  const terms = [
+    { value: 'fa26', label: 'Fall 2026' },
+    { value: 'sp27', label: 'Spring 2027' },
+    { value: 'su27', label: 'Summer 2027' },
+  ];
+
   const chip = (input: HTMLElement) => input.closest('label')!;
+  /** WCAG contrast ratio of two computed `rgb()` colours. */
+  function contrast(a: string, b: string): number {
+    const lum = (c: string) => {
+      const [r, g, b] = c.match(/\d+(\.\d+)?/g)!.slice(0, 3).map((v) => {
+        const x = Number(v) / 255;
+        return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+  /** Each chip's text against its own fill, checked and unchecked, is at least AA for normal text. */
+  async function expectAA(scope: ParentNode, label: string) {
+    for (const input of scope.querySelectorAll<HTMLInputElement>('input:not(:disabled)')) {
+      const style = getComputedStyle(chip(input));
+      await expect(contrast(style.color, style.backgroundColor), `${label}: ${input.value}`).toBeGreaterThanOrEqual(4.5);
+    }
+  }
   const mark = (input: HTMLElement) => getComputedStyle(input, '::before').transform;
 </script>
 
@@ -267,6 +302,130 @@
 </Story>
 
 <!--
+  Compact chips (`compact`) in a toolbar over a table: a pick-any column picker and a pick-one term filter.
+
+  **Why:** the play function checks `compact` adds `ilw-chips-compact` to the fieldset and nothing else to the contract (same roles, names, description, inputs), and that the chips are small: 600 14px type, 2px 10px 2px 7px padding, a 1px border, still at least 24px tall (WCAG 2.2 target size). The indicator stays visible (1em square or circle) and checked still fills the chip and shows the mark; clicking toggles as in the full size.
+
+  **Review:** a "Show columns" row and a "Term" row of small pills under the heading, much shorter than the Default story's. Instructor and Days checked, Fall 2026 chosen, Waitlist dimmed. Hover a chip: light blue; Tab to one: the orange-red ring.
+-->
+<Story
+  name="Compact"
+  play={async ({ canvas }) => {
+    await document.fonts.ready;
+    const group = canvas.getByRole('group', { name: 'Show columns' });
+    await expect(group.tagName).toBe('FIELDSET');
+    await expect(group.className).toBe('ilw-chips ilw-chips-compact');
+    await expect(group).toHaveAccessibleDescription('Columns you hide stay in the CSV export.');
+    const terms = canvas.getByRole('radiogroup', { name: 'Term' });
+    await expect(terms).toHaveClass('ilw-chips', 'ilw-chips-compact');
+    const boxes = canvas.getAllByRole('checkbox');
+    await expect(boxes).toHaveLength(7);
+    for (const input of [...boxes, ...canvas.getAllByRole('radio')]) {
+      const style = getComputedStyle(chip(input));
+      await expect(chip(input)).toHaveClass('ilw-chip');
+      await expect(style.fontSize).toBe('14px');
+      await expect(style.fontWeight).toBe('600');
+      await expect(style.padding).toBe('2px 10px 2px 7px');
+      await expect(style.borderTopWidth).toBe('1px');
+      await expect(chip(input).getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
+      await expect(getComputedStyle(input).width).toBe('14px');
+    }
+    const instructor = canvas.getByRole('checkbox', { name: 'Instructor' });
+    const room = canvas.getByRole('checkbox', { name: 'Room' });
+    await expect(instructor).toBeChecked();
+    await expect(mark(instructor)).toBe(SHOWN);
+    await expect(getComputedStyle(chip(instructor)).backgroundColor).toBe(BLUE);
+    await expect(getComputedStyle(chip(instructor)).color).toBe(WHITE);
+    await expect(mark(room)).toBe(HIDDEN);
+    await expect(getComputedStyle(chip(room)).backgroundColor).toBe(WHITE);
+    await expectAA(group, 'light');
+
+    await userEvent.click(canvas.getByText('Room'));
+    await expect(room).toBeChecked();
+    await expect(mark(room)).toBe(SHOWN);
+    await expect(canvas.getAllByTestId('chosen')[0]).toHaveTextContent('instructor, days, room');
+    await userEvent.click(canvas.getByText('Spring 2027'));
+    await expect(canvas.getByRole('radio', { name: 'Spring 2027' })).toBeChecked();
+    await expect(canvas.getAllByTestId('chosen')[1]).toHaveTextContent('sp27');
+  }}
+>
+  <h2>Course sections</h2>
+  <p>Every section offered in the term, one row each. Pick the columns to show and the term to list.</p>
+  <ChoiceChipsDemo
+    compact
+    legend="Show columns"
+    name="columns"
+    multiple
+    options={columns}
+    value={['instructor', 'days']}
+    description="Columns you hide stay in the CSV export."
+  />
+  <ChoiceChipsDemo compact legend="Term" name="term" options={terms} value="fa26" />
+</Story>
+
+<!--
+  The compact column picker on each theme surface (white, gray, blue, orange, orange gradient), Room checked.
+
+  **Why:** the compact type is 14px, normal text, so it needs 4.5:1, and the orange surfaces' control pair (white on orange) is only 3:1. On orange and orange gradient the compact chips switch to the surface's accent pair: white chips with blue text, blue with white when checked. The play function computes every chip's contrast, checked and unchecked, on every surface (at least 4.5:1) and checks the orange surfaces' colours; axe checks contrast too.
+
+  **Review:** five panels of small pills; on the orange ones they are white with blue text (the full-size chips are orange with white text there), and Room is blue.
+-->
+<Story
+  name="Compact themes"
+  play={async ({ canvasElement }) => {
+    const surfaces = canvasElement.querySelectorAll<HTMLElement>('[theme]');
+    await expect(surfaces).toHaveLength(5);
+    for (const surface of surfaces) {
+      const theme = surface.getAttribute('theme')!;
+      await expectAA(surface, theme);
+      const [on, off] = [surface.querySelector('input:checked')!, surface.querySelector('input:not(:checked)')!].map((i) =>
+        getComputedStyle(i.closest('label')!),
+      );
+      await expect(on.backgroundColor, theme).toBe(off.color);
+      if (theme.startsWith('orange')) {
+        await expect(off.backgroundColor, theme).toBe(WHITE);
+        await expect(off.color, theme).toBe(BLUE);
+        await expect(on.color, theme).toBe(WHITE);
+      }
+    }
+  }}
+>
+  <div class="chips-surfaces">
+    {#each ['white', 'gray', 'blue', 'orange', 'orange-gradient'] as surface (surface)}
+      <!-- `theme` isn't a typed HTML attribute; the theme rules select on it. -->
+      <section class="chips-surface" {...{ theme: surface }} aria-label="{surface} surface">
+        <ChoiceChipsDemo compact legend="Columns ({surface})" name="columns-{surface}" multiple options={columns.slice(0, 3)} value={['room']} />
+      </section>
+    {/each}
+  </div>
+</Story>
+
+<!--
+  The compact column picker and term filter in dark mode, one group invalid.
+
+  **Why:** axe checks the dark colours at the compact size. The play function checks every chip's text against its fill is at least 4.5:1, the checked chip inverts and shows its mark, and the invalid group's chips keep the orange ring.
+
+  **Review:** small dark pills with light text; the checked ones are light with dark text and a tick or dot; the Term chips have an orange ring.
+-->
+<Story
+  name="Compact dark"
+  globals={{ theme: 'dark' }}
+  play={async ({ canvas, canvasElement }) => {
+    await expectAA(canvasElement, 'dark');
+    const instructor = canvas.getByRole('checkbox', { name: 'Instructor' });
+    const room = canvas.getByRole('checkbox', { name: 'Room' });
+    await expect(getComputedStyle(chip(instructor)).backgroundColor).toBe(getComputedStyle(chip(room)).color);
+    await expect(getComputedStyle(chip(room)).backgroundColor).not.toBe(WHITE);
+    await expect(mark(instructor)).toBe(SHOWN);
+    const [term] = canvas.getAllByRole('radio');
+    await expect(getComputedStyle(chip(term)).outlineColor).toBe(ORANGE);
+  }}
+>
+  <ChoiceChipsDemo compact legend="Show columns" name="columns-dark" multiple options={columns} value={['instructor']} />
+  <ChoiceChipsDemo compact legend="Term" name="term-dark" required options={terms} error="Choose a term." />
+</Story>
+
+<!--
   A pick-one group with no value, a pick-any group, then a text field. No play function: the keyboard spec (`tests/e2e/choice-chips.spec.ts`) drives this one from a fresh load.
 
   **Why:** the fixture for the chips' keyboard, which is native: Tab enters the radios on the first chip, Space checks it, arrows move and check, skipping the disabled chip, Tab leaves; each checkbox is its own tab stop and Space toggles it. The spec also checks the focus ring is drawn around the focused chip.
@@ -276,6 +435,22 @@
 <Story name="Fixture">
   <ChoiceChipsDemo legend="Country" name="country" options={countries} id="fixture-country" />
   <ChoiceChipsDemo legend="Tables to export" name="schemas" multiple options={schemas.slice(0, 3)} id="fixture-schemas" />
+  <div class="ilw-input-entry">
+    <label for="fixture-after">File name</label>
+    <input id="fixture-after" type="text" name="filename" />
+  </div>
+</Story>
+
+<!--
+  The Fixture's groups at the compact size, then a text field. No play function: the keyboard spec (`tests/e2e/choice-chips.spec.ts`) drives this one from a fresh load.
+
+  **Why:** `compact` changes only the look: the spec checks the keyboard is the same (Tab enters the radios, Space checks, arrows move and skip the disabled chip, each checkbox is a tab stop) and the 3px focus ring still surrounds the small chip.
+
+  **Review:** Tab in, press Space, then the arrow keys; Tab to the checkboxes and press Space. The focused small chip has a thick orange-red ring.
+-->
+<Story name="Compact fixture">
+  <ChoiceChipsDemo compact legend="Country" name="country" options={countries} id="fixture-country" />
+  <ChoiceChipsDemo compact legend="Tables to export" name="schemas" multiple options={schemas.slice(0, 3)} id="fixture-schemas" />
   <div class="ilw-input-entry">
     <label for="fixture-after">File name</label>
     <input id="fixture-after" type="text" name="filename" />
