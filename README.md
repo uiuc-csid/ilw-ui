@@ -19,43 +19,61 @@ Status: pre-release (`private: true`), first consumer
 
 ## Install and use
 
-ilw-ui isn't published to a registry yet. Install it from GitHub, pinned to a
-release tag, then add the peers for your framework (below):
+ilw-ui isn't published to a registry yet. It is two packages in this
+repository, one per framework: `packages/ilw-ui-svelte` and
+`packages/ilw-ui-react`. Install the one for your framework from GitHub, pinned
+to a release tag or a commit, **under the name `ilw-ui`**, so your imports read
+`ilw-ui/svelte` (or `ilw-ui/react`), `ilw-ui/core` and `ilw-ui/styles.css`:
 
 ```sh
-pnpm add github:uiuc-csid/ilw-ui#v0.2.0
+# Svelte
+pnpm add 'ilw-ui@github:uiuc-csid/ilw-ui#<tag or sha>&path:/packages/ilw-ui-svelte'
+# React
+pnpm add 'ilw-ui@github:uiuc-csid/ilw-ui#<tag or sha>&path:/packages/ilw-ui-react'
 ```
+
+or in `package.json`:
+
+```jsonc
+"dependencies": {
+  "ilw-ui": "github:uiuc-csid/ilw-ui#<tag or sha>&path:/packages/ilw-ui-svelte",
+  "svelte": "^5.57"
+}
+```
+
+That is all you list. Each package owns its framework adapters and headless
+engines as ordinary dependencies, pinned exactly and moved together by ilw-ui
+(Zag, TanStack Table, Phosphor), so an ilw-ui bump brings them along and a
+Svelte app never installs React, nor the other way round. Only the framework
+itself is a peer:
+
+| Package (install as `ilw-ui`) | Exports | Peer | Brings |
+| ------------------------------ | ------- | ---- | ------ |
+| `packages/ilw-ui-svelte` | `ilw-ui/svelte`, `ilw-ui/core`, `ilw-ui/styles.css`, `ilw-ui/styles/*` | `svelte` ^5.57 | `@zag-js/svelte`, `@zag-js/combobox`, `@tanstack/svelte-table`, `@tanstack/table-core`, `phosphor-svelte` |
+| `packages/ilw-ui-react` ([in progress](docs/plans/2026-10-27-react-components.md): `Page`, `BackToTop` and `Popover` so far) | `ilw-ui/react`, `ilw-ui/core`, `ilw-ui/styles.css`, `ilw-ui/styles/*` | `react`, `react-dom` ^19.3 | `@zag-js/react`, `@zag-js/combobox`, `@tanstack/react-table`, `@tanstack/table-core`, `@phosphor-icons/react` |
+
+Don't add `@zag-js/*` or `@tanstack/*` yourself to use ilw-ui. If your app
+imports Phosphor icons to pass to `Icon`, it lists `phosphor-svelte` (or
+`@phosphor-icons/react`) for its own imports, at any version: an icon is a
+standalone component.
 
 The repository is private, so the installing machine (and its CI) needs read
 access to it, e.g. a token in `.npmrc` or a deploy key. Releases are tags on
-`main` (`vX.Y.Z`, with `version` in `package.json` bumped to match); there is no
-build step, so the tag is the release. Release notes are in
-[CHANGELOG.md](CHANGELOG.md) and on each GitHub release.
+`main` (`vX.Y.Z`, with `version` in every `package.json` bumped to match);
+there is no build step, so the tag is the release. Release notes are in
+[CHANGELOG.md](CHANGELOG.md) and on each GitHub release. Installing the
+repository root (no `&path:`) works only for v0.2.0 and earlier.
 
-The package ships source (`.svelte`/`.ts`); your Vite build compiles it. Its
-own dependencies are the headless engines, pinned exactly: `@zag-js/combobox`
-1.46.0 and `@tanstack/table-core` 9.3.1. Each framework's packages are
-**optional peer dependencies**, so a Svelte app never installs React and the
-other way round. Add the ones for your framework to your own dependencies, at
-these versions. The adapters are exact: each must match the engine ilw-ui
-ships. The frameworks take any later minor.
-
-| Framework | Peers to install |
-| --------- | ---------------- |
-| Svelte (`ilw-ui/svelte`) | `svelte` ^5.57, `@zag-js/svelte` 1.46.0, `@tanstack/svelte-table` 9.3.1, `phosphor-svelte` 3.1.1 |
-| React (`ilw-ui/react`, [in progress](docs/plans/2026-10-27-react-components.md): `Page`, `BackToTop` and `Popover` so far) | `react` and `react-dom` ^19.3, `@zag-js/react` 1.46.0, `@tanstack/react-table` 9.3.1, `@phosphor-icons/react` 2.1.10 |
-
-```sh
-pnpm add svelte @zag-js/svelte@1.46.0 @tanstack/svelte-table@9.3.1 phosphor-svelte@3.1.1
-```
-
-pnpm doesn't install optional peers for you. A missing one fails the build:
-Vite can't resolve the import. Pass icons to `Icon` from the same
-`phosphor-svelte`.
+The packages ship source (`.svelte`/`.ts`/`.tsx`); your Vite build compiles it.
+Their `src/` is a committed copy of this repository's `src/`, written by
+`scripts/sync-packages.ts`: pnpm installs a git subfolder by packing only that
+folder, so a link to shared code outside it wouldn't survive
+([plan](docs/plans/2026-12-03-framework-packages.md)).
 
 **React:** the package is `.tsx` source, so your Vite build needs
 `@vitejs/plugin-react` (Vite compiles `.tsx` inside `node_modules` too). With
-**Next.js**, list it in `transpilePackages: ['ilw-ui']` in `next.config.js`.
+**Next.js**, list it in `transpilePackages: ['ilw-ui']` in `next.config.js`
+(the name you installed it under).
 
 ```js
 import { Autocomplete, Combobox, MultiCombobox, enhanceSelect, enhanceSelects, SortableTh, openModal, alert, confirm } from 'ilw-ui/svelte';
@@ -2562,6 +2580,17 @@ component's server markup against its Svelte twin's.
 `tests/unit/twins.test.ts` checks every Svelte story has a React twin with the
 same title, name, tags and description, and that `ilw-ui/react` exports what
 `ilw-ui/svelte` does; what isn't ported yet is listed in `tests/twins-pending/`.
+
+`tests/unit/packages.test.ts` checks the installable packages: each
+`packages/*/src` equals what `scripts/sync-packages.ts` writes from `src/`
+(after editing `src/`, run `mise run packages`), each package pins every
+dependency exactly at the version the repository develops against, lists every
+package its sources import and none of the other framework's, and Zag's and
+TanStack's adapters equal their engines. `pnpm consumer-smoke`
+(`scripts/consumer-smoke.mjs`, in CI and `mise run test`) packs each package,
+installs it as `ilw-ui` into a throwaway Vite app, builds it, and fails if the
+Svelte app installed anything from React (or the reverse) or two versions of
+`@zag-js/core` or `@tanstack/table-core`.
 
 **DOM contract snapshots.** After each story's render and `play` function, the
 story tests normalize its DOM (`tests/contracts/normalize.ts`) and compare it

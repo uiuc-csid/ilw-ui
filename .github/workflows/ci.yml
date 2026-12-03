@@ -26,6 +26,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      # Each packages/* installs into a throwaway Vite app as `ilw-ui` and builds, and the
+      # Svelte app gets no React (or the reverse): scripts/consumer-smoke.mjs.
+      - run: pnpm consumer-smoke
       # Vitest projects unit, storybook-svelte and storybook-react.
       - run: pnpm test --reporter=default --reporter=junit --outputFile.junit=test-results/unit-junit.xml
       - run: pnpm build-storybook

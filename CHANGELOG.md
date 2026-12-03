@@ -2,6 +2,22 @@
 
 Releases are tags on `main` (`vX.Y.Z`); see [Install and use](README.md#install-and-use). Each entry lists what changed since the previous release, breaking changes first.
 
+## Unreleased
+
+### Breaking
+
+- **One package per framework, installed from a subfolder of this repository under the name `ilw-ui`** (replaces the optional peers of #67). `packages/ilw-ui-svelte` and `packages/ilw-ui-react` each list their framework adapters and headless engines (`@zag-js/*`, `@tanstack/*`, their Phosphor package) as ordinary dependencies, pinned exactly; only `svelte`, or `react`/`react-dom`, is a peer. A consumer lists one ilw-ui package and none of Zag, TanStack or Phosphor, so a Zag or TanStack bump is one ilw-ui PR and the consumer gets it by moving its ilw-ui commit. Imports don't change: `ilw-ui/svelte`, `ilw-ui/react`, `ilw-ui/core`, `ilw-ui/styles.css` and `ilw-ui/styles/*` keep their names. A Svelte app (ta-manager) changes its `package.json`:
+
+  ```diff
+  -    "@tanstack/svelte-table": "9.3.1",
+  -    "@zag-js/svelte": "1.46.0",
+  -    "ilw-ui": "github:uiuc-csid/ilw-ui#<old sha>",
+  -    "phosphor-svelte": "3.1.1",
+  +    "ilw-ui": "github:uiuc-csid/ilw-ui#<new sha>&path:/packages/ilw-ui-svelte",
+  ```
+
+  Keep `phosphor-svelte`, at any version, only if the app imports icons itself to pass to `Icon`. A React app uses `&path:/packages/ilw-ui-react` and drops `@zag-js/react`, `@tanstack/react-table` and `@phosphor-icons/react`. Installing the repository root (no `&path:`) no longer works for new commits: the root `package.json` is now the development workspace only. Each package's `src/` is a committed copy of the repository's `src/` (`scripts/sync-packages.ts`), since pnpm packs only the subfolder it installs ([plan](docs/plans/2026-12-03-framework-packages.md)).
+
 ## v0.2.0 (2026-10-27)
 
 The first tagged release. Until now consumers pinned a commit. ta-manager pins `ab396de` (#26), so this entry covers everything merged since that commit.

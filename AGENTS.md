@@ -36,10 +36,15 @@ tests/
   contracts/   the contract snapshot hook and its normalizer
   twins-pending/  <Component>.txt: Svelte stories and exports with no React twin yet; a port deletes its file
   twins.ts     what the twins check, compare-index and the e2e helper share (no-twin rule, pending lists)
+  imports.ts   the import scan guard.test.ts and packages.test.ts share
+packages/      the installable packages, one per framework: consumers install one of these, never the root
+  ilw-ui-svelte/  package.json (hand-written: exports, exact dependencies, svelte peer) + src/ (GENERATED)
+  ilw-ui-react/   package.json (react/react-dom peers) + src/ (GENERATED)
 vendor/illinois-toolkit/   pinned toolkit.js/.css, served by Storybook at /toolkit
 scripts/       vendor-footer.mjs (mise run vendor:footer: refresh src/core/campus-footer.ts from the brand API);
                compare-index.mjs (after both builds: the React build's story ids = the Svelte build's, minus
-               no-twin and pending stories)
+               no-twin and pending stories); sync-packages.ts (mise run packages: write packages/*/src from src/);
+               consumer-smoke.mjs (pnpm consumer-smoke: install each package into a throwaway Vite app and build)
 .storybook/    Storybook config; shared.ts holds the framework-free preview annotations both Storybooks use (theme
                global, styles loader, a11y); styles.ts adds toolkit.css and/or styles.css per story from parameters.styles
                ('toolkit' | 'ilw-ui' | 'both', default 'both'); IlwPage.svelte wraps 'toolkit'/'both' stories in
@@ -51,7 +56,7 @@ scripts/       vendor-footer.mjs (mise run vendor:footer: refresh src/core/campu
                decorator with the React Page, inside <StrictMode>
 ```
 
-The package ships source (`.svelte`/`.ts`/`.tsx`); consumers' Vite compiles it. `exports`: `./core`, `./svelte`, `./react`, `./styles.css`, `./styles/*`.
+The root `package.json` is the development workspace only (private, no `exports`, everything a `devDependency`). Consumers install `packages/ilw-ui-svelte` or `packages/ilw-ui-react` from git (`github:uiuc-csid/ilw-ui#<sha>&path:/packages/ilw-ui-svelte`) under the name `ilw-ui`, so they import `ilw-ui/svelte` (or `ilw-ui/react`), `ilw-ui/core`, `ilw-ui/styles.css` and `ilw-ui/styles/*`. Each ships source (`.svelte`/`.ts`/`.tsx`); consumers' Vite compiles it. pnpm installs a git subfolder by packing only that folder, so symlinks and `workspace:*` don't survive: each package's `src/` is a committed byte-for-byte copy of what it needs from `src/` (`docs/plans/2026-12-03-framework-packages.md`).
 
 ## Rules
 
@@ -65,6 +70,7 @@ The package ships source (`.svelte`/`.ts`/`.tsx`); consumers' Vite compiles it. 
 - **Read the toolkit component's docs and source before replacing or wrapping it:** `https://builder3.toolkit.illinois.edu/component/<name>/index.html` and `https://github.com/web-illinois/<name>`. The prose docs lag the code; follow the code. While a component still wraps a toolkit element, upstream gaps go under **Known issues** in the README with an issue link, not patched around in markup.
 - **DOM contracts are API.** ta-manager's tests select on the exact markup documented in the README; change it only deliberately.
 - Pin every `storybook`/`@storybook/*` package to one exact version.
+- **Packages:** edit `src/`, never `packages/*/src`; then run `mise run packages` and commit both. Each package lists its framework adapters and engines (`@zag-js/*`, `@tanstack/*`, its Phosphor package) as `dependencies`, pinned exactly at the root's `devDependencies` versions, and only its framework as a `^major.minor` peer; it never lists the other framework's packages. A new import in `src/` needs a dependency in every package that ships it (the root `devDependency` too); a version bump changes the root and both packages in one PR. Zag's adapters equal `@zag-js/combobox` and TanStack's equal `@tanstack/table-core`, so a consumer gets one `@zag-js/core` and one `table-core`. `tests/unit/packages.test.ts` enforces it; `pnpm consumer-smoke` proves a real install.
 - **Sources stay under `src/`.** No top-level file or folder may share a dependency's name: Vite (root = this repo) resolved the bare `svelte` import to a top-level `svelte/` folder in the ta-manager spikes. `tests/unit/guard.test.ts` checks it; don't add an alias or `optimizeDeps.exclude` instead.
 
 ## Stories
@@ -114,7 +120,7 @@ Accessibility is proven by tests. Every component gets three layers, all driven 
 - Storybook runs a story's `play` function whenever the story loads, including in the static build. Playwright specs therefore use stories **without** a `play` function (the "fixture" stories), so their state is untouched when the spec starts.
 - Run one Playwright spec: `pnpm exec playwright test tests/e2e/modal.spec.ts --project svelte-chromium` (or `react-chromium`, `svelte-webkit`, `react-webkit`). `ILW_FW=svelte|react|both` (default `both`) picks which builds the run serves, and with them the projects, so a run needs only the builds it names. Run one story file's tests: `pnpm vitest run --project storybook-svelte stories/Modal.stories.svelte` (React: `--project storybook-react stories/react/Modal.stories.tsx`); add `--project unit` for the node tests.
 - The specs' preview servers listen on port 6007 (Svelte build) and 6009 (React build); set `ILW_E2E_PORT` and `ILW_E2E_REACT_PORT` to other ports to run e2e in two worktrees at once, e.g. `ILW_E2E_PORT=6107 ILW_E2E_REACT_PORT=6109 pnpm test:e2e`. The React Storybook's dev server is `pnpm storybook:react` on :6008.
-- `mise run test` runs everything: `pnpm test && pnpm build-storybook && pnpm build-storybook:react && pnpm test:e2e && pnpm compare-index` (`scripts/compare-index.mjs`: the React build's story ids are the Svelte build's, minus no-twin and pending stories). Also run `pnpm check`: svelte-check (fails on warnings), `tsc -p tsconfig.react.json` and `eslint --max-warnings 0` on the React paths.
+- `mise run test` runs everything: `pnpm test && pnpm build-storybook && pnpm build-storybook:react && pnpm test:e2e && pnpm compare-index && pnpm consumer-smoke` (`scripts/compare-index.mjs`: the React build's story ids are the Svelte build's, minus no-twin and pending stories; `scripts/consumer-smoke.mjs`: each package installs into a throwaway Vite app and builds, with nothing from the other framework; it needs the network). Also run `pnpm check`: svelte-check (fails on warnings), `tsc -p tsconfig.react.json` and `eslint --max-warnings 0` on the React paths.
 - The toolkit CDN CAPTCHA-blocks automated browsers: tests load only the vendored copy. Refresh it with `mise run vendor:toolkit`.
 - Manual screen-reader checks live in `docs/at-smoke.md`; running them is a human task.
 

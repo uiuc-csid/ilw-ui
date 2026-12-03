@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { importRe } from '../imports.ts';
+
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const src = join(root, 'src');
 
@@ -27,8 +29,6 @@ const subtrees: Record<string, { packages: RegExp; typesOnly: string[] }> = {
 // Relative imports stay inside the file's own subtree, src/core or src/styles.
 const shared = ['core', 'styles'];
 
-// Static imports and re-exports, which may span lines; side-effect and dynamic imports.
-const importRe = /\b(?:import|export)\s+(type\s+)?[^'";]*?\bfrom\s*['"]([^'"]+)['"]|\bimport\s*\(?\s*['"]([^'"]+)['"]/g;
 // HTML sinks and dynamic code: rich content goes through snippets (Svelte) or children (React).
 const sinks = [
   /\{@html\b/,

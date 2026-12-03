@@ -32,7 +32,7 @@ No React app is waiting on this, so the order follows dependencies, not a consum
   - Once the React toolchain (R0d) merges, every new component ships in both frameworks in the same PR.
   - From then on, a roadmap row counts as done only when both versions pass.
   - Components that already exist are ported by R0d–R8 below. A row that merges before R0d gets its own React port row added to [Order](#order).
-- **Adapters become optional peers.**
+- **Adapters become optional peers.** *Superseded by [one package per framework](2026-12-03-framework-packages.md): each package now lists its adapters as exact `dependencies` and peers only on its framework.*
   - Headless engines stay in `dependencies`: `@zag-js/combobox` and `@tanstack/table-core`.
   - These move to optional peers (`peerDependenciesMeta`): `svelte`, `@zag-js/svelte`, `@tanstack/svelte-table`, `phosphor-svelte`, `react`, `react-dom`, `@zag-js/react`, `@tanstack/react-table`, `@phosphor-icons/react`. pnpm's `autoInstallPeers` installs non-optional peers, so otherwise a React app would get Svelte, and the other way round.
   - Peer versions:

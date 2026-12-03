@@ -1,0 +1,14 @@
+/* The dark-mode toggle (B1): <label class="ilw-dark-mode-toggle"><input
+   type="checkbox" role="switch" class="ilw-switch"> Dark mode</label>. Only
+   the label's layout lives here; the switch itself is switch.css (A7), so take
+   both partials if you take them one by one. The toolkit header's checkbox is
+   a plain unstyled checkbox; ours is a switch to match role="switch". */
+
+.ilw-dark-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--ilw-color--text);
+  font-family: var(--il-font-sans, 'Source Sans 3', sans-serif);
+  cursor: pointer;
+}

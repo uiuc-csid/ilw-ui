@@ -1,0 +1,39 @@
+{
+  "name": "ilw-ui-react",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Accessible React components that look and behave like the Illinois Web Toolkit. Install it as ilw-ui: see the repository's README.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uiuc-csid/ilw-ui.git",
+    "directory": "packages/ilw-ui-react"
+  },
+  "type": "module",
+  "exports": {
+    "./core": {
+      "types": "./src/core/index.ts",
+      "default": "./src/core/index.ts"
+    },
+    "./react": {
+      "types": "./src/react/index.ts",
+      "default": "./src/react/index.ts"
+    },
+    "./styles.css": "./src/styles.css",
+    "./styles/*": "./src/styles/*"
+  },
+  "files": [
+    "src"
+  ],
+  "peerDependencies": {
+    "react": "^19.3",
+    "react-dom": "^19.3"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "2.1.10",
+    "@tanstack/react-table": "9.3.1",
+    "@tanstack/table-core": "9.3.1",
+    "@zag-js/combobox": "1.46.0",
+    "@zag-js/react": "1.46.0"
+  }
+}

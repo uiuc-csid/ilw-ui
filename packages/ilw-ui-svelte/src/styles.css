@@ -1,0 +1,36 @@
+/* ilw-ui styles: the index of src/styles/. Load this one file, or take only
+   the partials you need from ilw-ui/styles/*. Each partial uses only the brand
+   palette's --il-* custom properties (https://cdn.brand.illinois.edu/illinois.css),
+   each with its brand value as a fallback. */
+
+@import './styles/tokens.css';
+@import './styles/format.css';
+@import './styles/width.css';
+@import './styles/content.css';
+@import './styles/columns.css';
+@import './styles/grid.css';
+@import './styles/spacer.css';
+@import './styles/button.css';
+@import './styles/forms.css';
+@import './styles/switch.css';
+@import './styles/chips.css';
+@import './styles/table.css';
+@import './styles/page.css';
+@import './styles/page-title.css';
+@import './styles/breadcrumbs.css';
+@import './styles/header.css';
+@import './styles/section-nav.css';
+@import './styles/pagination.css';
+@import './styles/toggle-group.css';
+@import './styles/footer.css';
+@import './styles/back-to-top.css';
+@import './styles/icon.css';
+@import './styles/alert.css';
+@import './styles/modal.css';
+@import './styles/tabs.css';
+@import './styles/dark-mode-toggle.css';
+@import './styles/tooltip.css';
+@import './styles/popover.css';
+@import './styles/accordion.css';
+@import './styles/copy-button.css';
+@import './styles/components.css';
