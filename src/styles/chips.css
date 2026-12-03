@@ -11,7 +11,9 @@
    --ilw-color--* (tokens.css), so themes and dark mode follow. Help text and
    the error reuse .ilw-input-description and .ilw-input-alert (forms.css).
    The label type is the button's (700, 19px): large text, so the orange
-   theme's white on orange (3:1) still passes. Each selector weighs one class, the rest in :where(), as in forms.css. */
+   theme's white on orange (3:1) still passes. .ilw-chips-compact (below) is
+   the small variant for toolbars. Each selector weighs one class, the rest in
+   :where(), as in forms.css. */
 
 .ilw-chips {
   min-inline-size: 0;
@@ -130,6 +132,51 @@
 :is(.ilw-chips) > :where(.ilw-chip):where([aria-invalid='true'] > *, :has(input:user-invalid, input[aria-invalid='true'])):where(:not(:has(input:focus-visible, input[type='radio']:focus))) {
   outline: 2px solid var(--ilw-color--link-hover);
   outline-offset: 1px;
+}
+
+/* Compact: .ilw-chips-compact on the fieldset, for a toolbar over a table or
+   a dense filter row. Smaller type (600, 14px) and tighter padding and gaps;
+   the indicator, the states and the rings stay. A chip is still 26px tall,
+   over WCAG 2.2's 24px target size. */
+.ilw-chips-compact {
+  margin: 8px 0;
+}
+
+:is(.ilw-chips-compact) > :where(legend) {
+  padding-bottom: 4px;
+  font-size: 1rem;
+  line-height: 1.25rem;
+}
+
+:is(.ilw-chips-compact) > :where(.ilw-chip) {
+  gap: 0.35em;
+  margin: 0 4px 4px 0;
+  padding: 2px 10px 2px 7px;
+  border-width: 1px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* The indicator is 1em of the chip's type: the input's own font size is the
+   browser's (11px in WebKit, 13.33px in Chromium). */
+:is(.ilw-chips-compact) > :where(.ilw-chip) > :where(input) {
+  font-size: inherit;
+}
+
+:is(.ilw-chips-compact) > :where(.ilw-input-description) {
+  font-size: 0.875rem;
+}
+
+/* 14px is normal text, which needs 4.5:1: the orange surfaces' white on
+   orange (3:1) fails. There the chips take the surface's accent pair instead
+   (white chips with blue text, blue when checked). The scope stops at a
+   nested theme, so the nearest surface decides. */
+@scope ([theme='orange'], [theme='orange-gradient']) to ([theme]) {
+  .ilw-chips-compact {
+    --ilw-color--control: var(--ilw-color--control-accent-text);
+    --ilw-color--control-text: var(--ilw-color--control-accent);
+  }
 }
 
 /* Forced colours drop the fill and the painted mark: fall back to the native

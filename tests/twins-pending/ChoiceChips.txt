@@ -11,7 +11,11 @@ forms-choicechips--multiple
 forms-choicechips--error
 forms-choicechips--dark
 forms-choicechips--themes
+forms-choicechips--compact
+forms-choicechips--compact-themes
+forms-choicechips--compact-dark
 forms-choicechips--fixture
+forms-choicechips--compact-fixture
 
 # stories/Unformatted.stories.svelte
 unformatted--choice-chips

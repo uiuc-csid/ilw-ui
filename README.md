@@ -104,7 +104,7 @@ Each partial is exported too, so a page can take only what it needs, e.g.
 | `button.css`     | `.ilw-button`, `ul.ilw-buttons`, `ul.ilw-buttons-left`    |
 | `forms.css`      | `.ilw-input-entry*`, `.ilw-label-required`, `.ilw-input-alert`, `.ilw-fieldset` (A7) |
 | `switch.css`     | `input.ilw-switch` (A7)                                   |
-| `chips.css`      | `fieldset.ilw-chips`, `label.ilw-chip` (E5)               |
+| `chips.css`      | `fieldset.ilw-chips` (+ `-compact`), `label.ilw-chip` (E5) |
 | `table.css`      | `table.ilw-table`, tables in `.ilw-format`, stripes, `.ilw-table-responsive`, `.ilw-theme-table-*` |
 | `page.css`       | `.ilw-page` shell, `.ilw-skip-link`, links in `main` (B1) |
 | `page-title.css` | `.ilw-page-title` (B5)                                    |
@@ -1169,6 +1169,25 @@ native. Server templates write the markup; Svelte code can use `ChoiceChips`.
 - **Focus ring:** radios ring on `:focus`, checkboxes on `:focus-visible`:
   WebKit stops matching `:focus-visible` once an arrow key moves focus within
   a radio group. So in Chromium a clicked radio chip shows the ring too.
+- **Compact:** add `ilw-chips-compact` to the fieldset (`compact` in Svelte)
+  for a toolbar over a table or a dense filter row: 600 14 px type, tighter
+  padding and gaps, a 1 px border, the indicator 1em of that type; a chip is
+  still 26 px tall (over WCAG 2.2's 24 px target). Markup, states, rings and
+  keyboard are unchanged. 14 px is normal text, which needs 4.5:1, so on the
+  `orange` and `orange-gradient` surfaces (white on orange is 3:1) compact
+  chips take the surface's accent pair instead: white with blue text, blue
+  with white when checked. Every other theme, light and dark, passes with the
+  control pair (10:1 or more). The `.ilw-theme-orange` button classes don't
+  apply to chips.
+
+  ```html
+  <fieldset class="ilw-chips ilw-chips-compact" id="columns" aria-describedby="columns-description">
+    <legend>Show columns</legend>
+    <label class="ilw-chip"><input type="checkbox" name="columns" value="instructor" checked>Instructor</label>
+    <label class="ilw-chip"><input type="checkbox" name="columns" value="room">Room</label>
+    <p class="ilw-input-description" id="columns-description">Columns you hide stay in the CSV export.</p>
+  </fieldset>
+  ```
 - **Forced colours:** the native input comes back inside the chip's border.
 - **Behaviour:** native. Radios are one tab stop (the checked chip, the first
   when none is); arrow keys move and check, skipping disabled chips (Chromium
@@ -1180,16 +1199,18 @@ native. Server templates write the markup; Svelte code can use `ChoiceChips`.
   import { ChoiceChips } from 'ilw-ui/svelte';
   let country = $state();
   let schemas = $state(['course']);
+  let columns = $state(['instructor']);
 </script>
 
 <ChoiceChips legend="Country" name="country" bind:value={country} required error={errors.country}
   options={[{ value: 'us', label: 'United States' }, { value: 'ca', label: 'Canada' }]} />
 <ChoiceChips legend="Tables to export" name="schemas" multiple bind:value={schemas}
   options={[{ value: 'course', label: 'Courses' }, { value: 'section', label: 'Sections' }]} />
+<ChoiceChips compact legend="Show columns" name="columns" multiple bind:value={columns} options={columnOptions} />
 ```
 
-DOM contract: exactly the markup above: `fieldset.ilw-chips` (with
-`role="radiogroup"` unless `multiple`) holding the `legend`, then one
+DOM contract: exactly the markup above: `fieldset.ilw-chips` (plus
+`ilw-chips-compact` with `compact`; with `role="radiogroup"` unless `multiple`) holding the `legend`, then one
 `label.ilw-chip > input` per option (the label's text after the input, no ids),
 then `p.ilw-input-description` and `p.ilw-input-alert`.
 
@@ -1199,6 +1220,7 @@ then `p.ilw-input-description` and `p.ilw-input-alert`.
 | `name`          | `string`                      | the inputs' `name`                                                 |
 | `options`       | `ChipOption[]`                | `{ value, label, disabled? }`                                      |
 | `multiple`      | `boolean`                     | checkboxes instead of radios                                       |
+| `compact`       | `boolean`                     | the small variant: `ilw-chips-compact` on the fieldset             |
 | `value`         | `string \| string[]` (bindable) | the checked value (radios; undefined for none) or values (checkboxes) |
 | `onchange`      | `(value: string \| string[]) => void` | called with the new value when the user changes it          |
 | `description`, `error`, `class` | | as `RadioGroup`                                                                      |
