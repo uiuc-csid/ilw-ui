@@ -34,6 +34,8 @@ jobs:
           node-version-file: .node-version
       - run: sh scripts/vendor-toolkit.sh
       - run: node scripts/vendor-footer.mjs
+      # The packages' copies of src/core/campus-footer.ts (tests/unit/packages.test.ts).
+      - run: node scripts/sync-packages.ts
       - name: Open or update the pull request
         env:
           GH_TOKEN: ${{ github.token }}

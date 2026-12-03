@@ -21,6 +21,8 @@
       versioning: 'regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<compatibility>[a-z]+)$',
     },
     // Library families are pinned exactly and move in lockstep (AGENTS.md).
+    // Each group bumps the root package.json and both packages/*/package.json
+    // in one PR (tests/unit/packages.test.ts: same versions everywhere).
     { groupName: 'Storybook', matchPackageNames: ['storybook', '@storybook/*'], separateMajorMinor: false },
     { groupName: 'Vitest', matchPackageNames: ['vitest', '@vitest/*'], separateMajorMinor: false },
     { groupName: 'Zag', matchPackageNames: ['@zag-js/*'], separateMajorMinor: false },
@@ -33,20 +35,12 @@
       allowedVersions: '<10',
     },
     {
-      // The framework adapters are optional peers, exact or caret like their
-      // devDependencies. Renovate widens peer ranges by default; bump them
-      // instead, in the same PR as the devDependency
-      // (tests/unit/peers.test.ts).
-      matchDepTypes: ['peerDependencies'],
-      rangeStrategy: 'bump',
-    },
-    {
-      // The framework peers are a ^major.minor floor, not a pin: bump writes
-      // ^19.3.1 on every patch and replace/widen write ^20.0.0, all of which
-      // fail tests/unit/peers.test.ts. Renovate updates only the
+      // The packages under packages/ peer only on their framework (svelte, or
+      // react and react-dom), as a ^major.minor floor, not a pin: Renovate's
+      // range strategies would write ^19.3.1 on every patch or ^20.0.0, which
+      // fail tests/unit/packages.test.ts. Renovate updates only the root
       // devDependency; raise the floor by hand when a major needs it.
       matchDepTypes: ['peerDependencies'],
-      matchPackageNames: ['react', 'react-dom', 'svelte'],
       enabled: false,
     },
   ],

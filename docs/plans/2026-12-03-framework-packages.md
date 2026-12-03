@@ -42,7 +42,7 @@ packages/
   ilw-ui-react/
     package.json
     src/                 GENERATED, committed: copies of src/core, src/react, src/styles, src/styles.css
-scripts/sync-packages.mjs  writes packages/*/src from src/ (mise run packages / pnpm sync-packages)
+scripts/sync-packages.ts  writes packages/*/src from src/ (mise run packages / pnpm sync-packages)
 ```
 
 - `src/` keeps its layout, so the import allow-lists, both Storybooks, every story, the contracts, the twins check
@@ -100,7 +100,7 @@ records the alias (`ilw-ui <- ilw-ui-svelte`).
 ### Tests
 
 - **`tests/unit/peers.test.ts` → `tests/unit/packages.test.ts`**, for both packages:
-  - `packages/*/src` equals what `scripts/sync-packages.mjs` would write (same file list, same bytes); the failure
+  - `packages/*/src` equals what `scripts/sync-packages.ts` would write (same file list, same bytes); the failure
     message says `mise run packages`.
   - `dependencies` are all exact; each equals the root `devDependency` of the same name.
   - `peerDependencies` are only the framework(s), a `^major.minor` floor the root devDependency satisfies (today's rule).
@@ -168,7 +168,7 @@ copies cost less. Moving to publishing later changes only consumers' install spe
 
 ## Steps
 
-1. `packages/ilw-ui-svelte/package.json`, `packages/ilw-ui-react/package.json`; `scripts/sync-packages.mjs`;
+1. `packages/ilw-ui-svelte/package.json`, `packages/ilw-ui-react/package.json`; `scripts/sync-packages.ts`;
    generate and commit `packages/*/src`; `.gitattributes`; mise task and `pnpm sync-packages`.
 2. Root `package.json`: drop `exports`, `files`, peers; engines to `devDependencies`. Lockfile.
 3. `tests/unit/packages.test.ts` (replaces `peers.test.ts`); confirm no tool picks up `packages/*/src`.

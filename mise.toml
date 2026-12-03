@@ -14,8 +14,8 @@ description = "Run the React Storybook workbench on :6008"
 run = "pnpm storybook:react"
 
 [tasks.test]
-description = "Unit + story tests (both frameworks), then build both Storybooks, run the Playwright keyboard specs and compare the builds' story ids"
-run = "pnpm test && pnpm build-storybook && pnpm build-storybook:react && pnpm test:e2e && pnpm compare-index"
+description = "Unit + story tests (both frameworks), then build both Storybooks, run the Playwright keyboard specs, compare the builds' story ids and install each package into a throwaway app"
+run = "pnpm test && pnpm build-storybook && pnpm build-storybook:react && pnpm test:e2e && pnpm compare-index && pnpm consumer-smoke"
 
 [tasks."vendor:toolkit"]
 description = "Refresh the vendored Illinois Web Toolkit (vendor/illinois-toolkit) from its CDN"
@@ -24,3 +24,11 @@ run = "sh scripts/vendor-toolkit.sh"
 [tasks."vendor:footer"]
 description = "Refresh the campus footer content (src/core/campus-footer.ts) from the brand API"
 run = "node scripts/vendor-footer.mjs"
+
+[tasks.packages]
+description = "Write packages/*/src from src/: the installable packages' committed copies (after any change to src/)"
+run = "node scripts/sync-packages.ts"
+
+[tasks."consumer-smoke"]
+description = "Pack each package, install it into a throwaway Vite app as ilw-ui, build it, and check no other framework came along"
+run = "node scripts/consumer-smoke.mjs"
