@@ -9,7 +9,7 @@
   import { tick } from 'svelte';
 
   import { type ComboboxItem, filterItems } from '../core/index.ts';
-  import { focusLeft, focusStaysPut, highlightAtOnce, keepCaret, keepLiveRegionIn } from '../core/zag-input.ts';
+  import { focusLeft, focusStaysPut, highlightAtOnce, keepCaret, quietResults } from '../core/zag-input.ts';
   import { AsyncSearch, type AsyncSource, statusText } from './async-search.svelte.ts';
 
   let {
@@ -126,6 +126,7 @@
   }
 
   const service = useMachine(highlightAtOnce(focusStaysPut(combobox.machine, () => input)), {
+    translations: quietResults,
     get id() {
       return id;
     },
@@ -197,7 +198,6 @@
   });
 
   $effect(() => keepCaret(input));
-  $effect(() => keepLiveRegionIn(root));
   // The text input is empty after each choice, so `required` on it would
   // block every submit. Validity follows the selection instead.
   $effect(() => input.setCustomValidity(required && !value.length ? requiredText : ''));

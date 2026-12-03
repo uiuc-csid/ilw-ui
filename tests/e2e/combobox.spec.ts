@@ -263,7 +263,7 @@ test('async: typing searches after a pause; Enter commits; Tab moves on', async 
 test('async: "Loading…" until answered; a newer search replaces the older one', async ({ page }) => {
   await openStory(page, 'combobox--fixture-async-manual');
   const { input, selected } = parts(page);
-  const status = page.locator('.combobox > [role="status"]');
+  const status = page.locator('.combobox > [role="status"]:not([data-live-announcer])');
   // Answer from the story's test-server panel without moving focus.
   const respond = (i: number) => page.getByTestId(`respond-${i}`).evaluate((b: HTMLButtonElement) => b.click());
 

@@ -113,7 +113,7 @@ focus pull is gone too.
 
 ## 7. The live region can't be placed: it always goes on `document.body`
 
-**Status:** Not filed.
+**Status:** Fixed in 1.49.0: the combobox machine passes its root as the live regions' `root`. `keepLiveRegionIn` is removed.
 
 On Apple platforms the combobox machine's `trackLiveRegion` effect calls
 `createLiveRegion({ level: 'assertive', document: scope.getDoc() })`, and
@@ -132,7 +132,7 @@ it outside the landmarks.
 **Proposal:** a `liveRegionRoot` (or `getLiveRegionRoot`) prop, passed to
 `createLiveRegion` as `root`, defaulting to `doc.body`.
 
-**Workaround in ilw-ui:** `keepLiveRegionIn` (`src/core/zag-input.ts`) moves
+**Workaround in ilw-ui (until 1.49.0):** `keepLiveRegionIn` (`src/core/zag-input.ts`) moves
 each `[data-live-announcer]` appended to `body` into the component's root while
 focus is inside it.
 

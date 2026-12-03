@@ -1887,7 +1887,7 @@ DOM contract (consumers' tests select on it):
 - `aria-activedescendant` is set only while the list is open and the highlighted option is rendered.
 - With no matches, the list shows a disabled `.combobox-empty` "No matches" row in place of the "more" row.
 - The popup is placed with CSS, with no inline `style`, so it runs under `style-src-attr 'none'`.
-- While the list is open on macOS and iOS, Zag adds a visually hidden `span[role=alert][data-live-announcer]` that re-announces the highlight for VoiceOver. Zag appends it to `<body>`; the component moves it into its root `span`, so it stays inside the page's landmarks and outside `inert` (see Known issues).
+- Zag adds two visually hidden live regions at the end of the root `span`: `span[role=alert][data-live-announcer]`, which re-announces the highlight for VoiceOver on macOS and iOS, and `span[role=status][data-live-announcer]`, which the component keeps empty (its own status span announces counts). Select the component's status with `:scope > [role=status]:not([data-live-announcer])`.
 - With `name`, the root ends with `<input type="hidden" name="…" value="aadams">`.
 - With `source`, the root also holds `<span class="ilw-visually-hidden" role="status">` (see [Async sources](#async-sources)), and the list shows a disabled `.combobox-loading` row while a search runs and a `.combobox-error` row when it fails, each in place of the options. Without `source` neither is rendered.
 
@@ -2724,13 +2724,6 @@ workarounds in `src/core/zag-input.ts`). None is filed upstream yet. Draft issue
   `restoreFocus: false`), and `focusStaysPut` replaces Zag's deferred focus
   with one that runs only while focus is still where it was (or has fallen to
   `<body>`), so it no longer pulls focus back.
-- **On Apple platforms Zag adds an `aria-live` region to `document.body`** while
-  the list is open, to announce the highlighted option (VoiceOver doesn't read
-  `aria-activedescendant` reliably). The machine passes `@zag-js/live-region` no
-  `root`, so it lands outside `<ilw-page>`, and is silenced by `inert` when the
-  component sits in a modal. While focus is in the component, `Combobox`,
-  `MultiCombobox` and `Autocomplete` move it into their root `span` (`keepLiveRegionIn`); Zag finds
-  it by id and still announces and removes it.
 - **ArrowDown and ArrowUp set their highlight a frame late,** from whatever list
   shows then. Keys typed inside that frame have filtered the list, so the
   selection (now hidden) replaced a lone-match highlight, or a guess was

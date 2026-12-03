@@ -21,6 +21,7 @@ Releases are tags on `main` (`vX.Y.Z`); see [Install and use](README.md#install-
 ### Changed
 
 - **Zag 1.49.0** in both packages (`@zag-js/svelte`, `@zag-js/react`, `@zag-js/combobox`). Unselected `Combobox`, `MultiCombobox`, `Autocomplete` and `enhanceSelect` options now carry `aria-selected="false"` (they had no `aria-selected`); selected ones keep `aria-selected="true"`. A test that checked for the attribute's absence should check for `"false"`.
+- **Zag's live regions sit inside the component's root** on every platform: an empty `span[role=status][data-live-announcer]`, and on macOS and iOS the `span[role=alert][data-live-announcer]` that announces the highlight for VoiceOver (it used to go on `<body>`, and the component moved it in). Zag 1.49 announces result counts, loading and no-results itself; the components blank those messages, so their own `role="status"` span stays the only one that speaks. A selector like `.combobox > [role="status"]` now matches two elements: add `:not([data-live-announcer])`.
 
 ## v0.2.0 (2026-10-27)
 

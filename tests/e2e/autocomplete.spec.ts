@@ -207,7 +207,7 @@ test('async: suggestions arrive after a pause; Enter writes one; Tab moves on', 
   await type(page, 'ad');
   await expect(page.getByRole('option')).toHaveText(['A. Adams — Avery Adams (aadams)', 'D. Adams — Drew Adams (dadams)']);
   await expect(input).not.toHaveAttribute('aria-activedescendant');
-  await expect(page.locator('.autocomplete > [role="status"]')).toHaveText('2 results');
+  await expect(page.locator('.autocomplete > [role="status"]:not([data-live-announcer])')).toHaveText('2 results');
   await press(page, 'ArrowDown');
   await expect(input).toHaveAttribute('aria-activedescendant', 'prof-popup-opt-aadams');
   await press(page, 'Enter');
