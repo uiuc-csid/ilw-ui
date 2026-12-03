@@ -2,6 +2,12 @@
 
 Releases are tags on `main` (`vX.Y.Z`); see [Install and use](README.md#install-and-use). Each entry lists what changed since the previous release, breaking changes first.
 
+## Unreleased
+
+### Changed
+
+- **Zag 1.49.0** (`@zag-js/svelte` and `@zag-js/react` peers, `@zag-js/combobox`): apps pin the adapter to the new version. Unselected `Combobox`, `MultiCombobox`, `Autocomplete` and `enhanceSelect` options now carry `aria-selected="false"` (they had no `aria-selected`); selected ones keep `aria-selected="true"`. A test that checked for the attribute's absence should check for `"false"`.
+
 ## v0.2.0 (2026-10-27)
 
 The first tagged release. Until now consumers pinned a commit. ta-manager pins `ab396de` (#26), so this entry covers everything merged since that commit.

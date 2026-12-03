@@ -136,7 +136,7 @@
 <!--
   Items with no groups, and the input attributes every combobox gets.
 
-  **Why:** the ungrouped list renders no `group` roles, and only the selected option carries `aria-selected` (a Zag behaviour this story pins down).
+  **Why:** the ungrouped list renders no `group` roles, and every option carries `aria-selected`: `true` on the selected one, `false` on the rest (a Zag behaviour this story pins down).
 
   **Review:** type `brown` and press Enter. ArrowDown reopens the list, and Blake Brown is bold (selected) while the others are not.
 -->
@@ -154,14 +154,14 @@
     await expect(canvas.queryAllByRole('group')).toEqual([]);
     const option = canvas.getByRole('option', { name: 'Blake Brown' });
     await expect(option.id).toBe('person-popup-opt-bbrown');
-    // Zag marks only the selected option; the others carry no aria-selected.
-    await expect(option).not.toHaveAttribute('aria-selected');
+    // Zag marks every option: the selected one true, the others false.
+    await expect(option).toHaveAttribute('aria-selected', 'false');
     await userEvent.keyboard('{Enter}');
     await expect(canvas.getByTestId('selected')).toHaveTextContent('bbrown');
     await userEvent.keyboard('{ArrowDown}');
     await waitFor(() => expect(input).toHaveAttribute('aria-expanded', 'true'));
     await expect(canvas.getByRole('option', { name: 'Blake Brown' })).toHaveAttribute('aria-selected', 'true');
-    await expect(canvas.getByRole('option', { name: 'Avery Adams' })).not.toHaveAttribute('aria-selected');
+    await expect(canvas.getByRole('option', { name: 'Avery Adams' })).toHaveAttribute('aria-selected', 'false');
   }}
 />
 
