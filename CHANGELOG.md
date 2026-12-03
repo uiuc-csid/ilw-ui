@@ -18,6 +18,10 @@ Releases are tags on `main` (`vX.Y.Z`); see [Install and use](README.md#install-
 
   Keep `phosphor-svelte`, at any version, only if the app imports icons itself to pass to `Icon`. A React app uses `&path:/packages/ilw-ui-react` and drops `@zag-js/react`, `@tanstack/react-table` and `@phosphor-icons/react`. Installing the repository root (no `&path:`) no longer works for new commits: the root `package.json` is now the development workspace only. Each package's `src/` is a committed copy of the repository's `src/` (`scripts/sync-packages.ts`), since pnpm packs only the subfolder it installs ([plan](docs/plans/2026-12-03-framework-packages.md)).
 
+### Changed
+
+- **Zag 1.49.0** in both packages (`@zag-js/svelte`, `@zag-js/react`, `@zag-js/combobox`). Unselected `Combobox`, `MultiCombobox`, `Autocomplete` and `enhanceSelect` options now carry `aria-selected="false"` (they had no `aria-selected`); selected ones keep `aria-selected="true"`. A test that checked for the attribute's absence should check for `"false"`.
+
 ## v0.2.0 (2026-10-27)
 
 The first tagged release. Until now consumers pinned a commit. ta-manager pins `ab396de` (#26), so this entry covers everything merged since that commit.

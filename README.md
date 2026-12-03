@@ -1883,7 +1883,7 @@ DOM contract (consumers' tests select on it):
 - With `block`, the root's class is `combobox cb-block`.
 - The listbox is `hidden` while closed.
 - Option ids are `${popupId}-opt-${encodeURIComponent(value)}`.
-- Only the selected option has `aria-selected="true"`.
+- The selected option has `aria-selected="true"`; every other option has `aria-selected="false"`.
 - `aria-activedescendant` is set only while the list is open and the highlighted option is rendered.
 - With no matches, the list shows a disabled `.combobox-empty` "No matches" row in place of the "more" row.
 - The popup is placed with CSS, with no inline `style`, so it runs under `style-src-attr 'none'`.
@@ -1952,7 +1952,7 @@ DOM contract:
 
 - With `block`, the root's class is `autocomplete ac-block`; `class` is added after `autocomplete-input`.
 - The listbox is `hidden` while closed. Option ids are `${popupId}-opt-${encodeURIComponent(value)}`.
-- No option is ever `aria-selected`: the text, not a selection, is the value.
+- Every option has `aria-selected="false"`: the text, not a selection, is the value.
 - Choosing a suggestion fires a bubbling `change` on the input, after its text is written, as a native input would on a new value. (Blurring after typing fires the input's own `change` as usual.)
 - With `emptyText` and no matches, the list shows one disabled `.autocomplete-empty` option.
 - `aria-activedescendant`, the caret and Zag's VoiceOver live region behave as in `Combobox`.
