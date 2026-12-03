@@ -292,11 +292,11 @@
 />
 
 <!--
-  Zag's VoiceOver live region is moved inside the component while the input has focus.
+  Zag's live regions sit inside the component, never on `<body>`.
 
-  **Why:** on Apple platforms Zag appends the region to `<body>`, outside the page landmarks and outside any open modal (which makes the rest of the page inert), so its announcements are lost. See `docs/upstream-issues/zag.md` #7.
+  **Why:** Zag (since 1.49) creates its live regions in the combobox root: the VoiceOver highlight announcer (`role=alert`) and a results region (`role=status`). Inside the root they stay within the page landmarks and an open modal, where `<body>` would lose them. The play function checks that both are under `.autocomplete` and that none is on `<body>`. The results region is kept empty by `quietResults` (`src/core/zag-input.ts`), so the component's own status span is the only one that speaks. See `docs/upstream-issues/zag.md` #7.
 
-  **Review:** nothing visible. This story only exists for its `play` test. To check by hand, type in Safari and inspect: any `[data-live-announcer]` sits under `.autocomplete`, not `<body>`. Real announcements are checked in `docs/at-smoke.md`.
+  **Review:** nothing visible. This story only exists for its `play` test. To check by hand, type and inspect: the `[data-live-announcer]` spans sit under `.autocomplete`, and the `role=status` one stays empty. Real announcements are checked in `docs/at-smoke.md`.
 -->
 <Story
   name="Live region"
@@ -305,28 +305,9 @@
     await userEvent.click(input);
     await userEvent.keyboard('ad');
     await waitFor(() => expect(input).toHaveAttribute('aria-expanded', 'true'));
-    // What @zag-js/live-region appends on Apple platforms; it must end up
-    // inside the component, not on <body>.
-    const region = document.createElement('span');
-    region.id = '__live-region__';
-    region.dataset.liveAnnouncer = 'true';
-    document.body.append(region);
     const root = canvasElement.querySelector('.autocomplete')!;
-    await waitFor(() => expect(region.parentElement).toBe(root));
-    region.remove();
-    // With focus elsewhere it is left alone. Opening focuses the input a
-    // frame later (docs/upstream-issues/zag.md #6); blurring before that frame
-    // has focus pulled back, so the final state races.
-    await new Promise(requestAnimationFrame);
-    input.blur();
-    const other = document.createElement('span');
-    other.dataset.liveAnnouncer = 'true';
-    document.body.append(other);
-    await new Promise((r) => setTimeout(r));
-    await expect(other.parentElement).toBe(document.body);
-    other.remove();
-    await new Promise(requestAnimationFrame);
-    await expect(document.activeElement).not.toBe(input);
+    await waitFor(() => expect(root.querySelector(':scope > [data-live-announcer][role="status"]')).not.toBeNull());
+    await expect(document.querySelectorAll('body > [data-live-announcer]')).toHaveLength(0);
   }}
 />
 

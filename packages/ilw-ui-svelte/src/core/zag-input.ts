@@ -22,28 +22,19 @@ export function keepCaret(input: HTMLInputElement): () => void {
 }
 
 /**
- * On Apple platforms Zag re-announces the highlighted option through a live
- * region it appends to `document.body` (`@zag-js/live-region`; the combobox
- * machine passes it no root). That puts it outside the page's own landmarks
- * (ta-manager's `<ilw-page>`), and outside a modal dialog, which makes the rest
- * of the page inert and would silence it. While focus is in `root`, move each one into
- * `root`. Zag finds the region by id and sets its text a task later, so moving
- * it in the same microtask keeps announcing working.
+ * Zag's combobox machine announces "N results", "Loading results" and "No
+ * results" through a live region of its own (since 1.49, on every platform).
+ * The components already announce their counts, loading and errors in their
+ * own documented `role="status"` span, so screen readers would hear each
+ * twice. Empty messages leave Zag's region empty. Its VoiceOver highlight
+ * announcement (`highlightedItem`, Apple only) is kept. Pass as the
+ * machine's `translations`.
  */
-export function keepLiveRegionIn(root: HTMLElement): () => void {
-  const observer = new MutationObserver((records) => {
-    if (!root.contains(document.activeElement)) return;
-    for (const record of records) {
-      for (const node of record.addedNodes) {
-        if (node instanceof HTMLElement && node.dataset.liveAnnouncer !== undefined && node.parentNode === document.body) {
-          root.append(node);
-        }
-      }
-    }
-  });
-  observer.observe(document.body, { childList: true });
-  return () => observer.disconnect();
-}
+export const quietResults = {
+  resultsCount: () => '',
+  noResults: '',
+  loading: '',
+};
 
 /**
  * Zag focuses the input a frame after the list opens or closes

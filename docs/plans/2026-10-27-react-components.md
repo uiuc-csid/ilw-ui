@@ -63,7 +63,7 @@ Framework-neutral logic now in `src/svelte/` moves to `src/core/` before any Rea
 | From | To core |
 | ---- | ------- |
 | `islands.ts` | `parseProps`, `readProps`, `report`, the scan loop and the pagehide teardown, as `mountIslandsWith(registry, root, mountFn)`. Each adapter supplies only `mountFn`. |
-| `zag-input.ts` | All four helpers (`keepCaret`, `keepLiveRegionIn`, `focusStaysPut`, `focusLeft`). They work around the core Zag machine, so React needs them too. `focusLeft` takes any `FocusEvent`-like value. |
+| `zag-input.ts` | All its helpers (`keepCaret`, `quietResults`, `focusStaysPut`, `highlightAtOnce`, `focusLeft`). They work around the core Zag machine, so React needs them too. `focusLeft` takes any `FocusEvent`-like value. |
 | `async-search.svelte.ts` | The debounce, abort and status logic of `AsyncSearch`, as a plain class that notifies subscribers, plus `statusText` and the `AsyncSource` type. Svelte wraps it in `$state`; React reads it with `useSyncExternalStore`. |
 | `TabList.svelte`, `tabs.ts` | Reading the tabs from server markup (`.ilw-tabs-panel[id]`, `.ilw-tabs-heading`, the `data-*` options), the panel attributes it sets and restores, and the hash and key handling that doesn't need component state. |
 | `data-table.ts` | The features, the options builder (everything but the `createTable` call), `PagerClasses` and both class maps, `isPaged`, `setTableFilter`, and the types. |
@@ -156,7 +156,7 @@ Each is settled in its port PR. They are listed here so nobody has to rediscover
 - The input stays uncontrolled: Zag writes `input.value` itself.
 - `filterItems` runs inline in `onInputValueChange`, because React state read there is a render behind.
 - The machine is created once (`useState(() => focusStaysPut(...))`).
-- `keepCaret` and `keepLiveRegionIn` are installed in `useLayoutEffect`.
+- `keepCaret` is installed in `useLayoutEffect`; `quietResults` is passed as the machine's `translations`.
 - `value` arrays are memoized or module constants.
 - No inline `style`, for the CSP spec.
 - The Autocomplete demo records picks with `addEventListener('change')`, since React's form `onChange` fires on every keystroke.
