@@ -42,7 +42,7 @@
     "@zag-js/combobox": "1.49.0",
     "@zag-js/react": "1.49.0",
     "@zag-js/svelte": "1.49.0",
-    "chromatic": "18.15.2",
+    "chromatic": "18.16.0",
     "eslint": "9.39.5",
     "eslint-plugin-jsx-a11y": "6.10.2",
     "eslint-plugin-react-hooks": "7.1.1",
