@@ -5,7 +5,7 @@
 The CDN sits behind a WAF that CAPTCHA-blocks automated browsers, so the test
 suite must never load it.
 
-Fetched 2026-10-16 from `https://cdn.toolkit.illinois.edu/3/toolkit.{js,css}`.
+Fetched 2026-12-07 from `https://cdn.toolkit.illinois.edu/3/toolkit.{js,css}`.
 
 **Why not npm:** the toolkit is published only as per-component packages
 (`@illinois-toolkit/ilw-modal`, `@illinois-toolkit/ilw-page`, …); there is no

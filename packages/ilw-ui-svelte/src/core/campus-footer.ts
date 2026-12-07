@@ -21,7 +21,7 @@ export interface CampusFooterData {
   accessibility: CampusLink;
 }
 
-// BEGIN vendor:footer (fetched 2026-10-20)
+// BEGIN vendor:footer (fetched 2026-12-07)
 export const campusFooter: CampusFooterData = {
   "sections": [
     {
