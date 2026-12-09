@@ -216,8 +216,8 @@ importers:
         specifier: 9.3.1
         version: 9.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/svelte-table':
-        specifier: 9.3.1
-        version: 9.3.1(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+        specifier: 9.3.2
+        version: 9.3.2(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@tanstack/table-core':
         specifier: 9.3.1
         version: 9.3.1
@@ -1131,8 +1131,8 @@ packages:
     peerDependencies:
       svelte: ^5.0.0
 
-  '@tanstack/svelte-table@9.3.1':
-    resolution: {integrity: sha512-4GenQN3ymVTJvsoRTzK64IlponjX17Db9FL2A+07kjdZBvHqhZiOFspsRqwN4QBmI1+yycnBH5k9w73z8ocUrg==}
+  '@tanstack/svelte-table@9.3.2':
+    resolution: {integrity: sha512-V59MBv0mT79jrvJRZRpFiV3sXQUXZiDVXTcDVUcp80wIGMWaJ2UH1nUq99dU9DPrw+D13IpSWr0LR08C6f5U4A==}
     engines: {node: '>=20'}
     peerDependencies:
       svelte: ^5.0.0
@@ -1816,6 +1816,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   globals@14.0.0:
     resolution: {integrity: sha512-oahGvuMGQlPw/ivIYBjVSrWAfWLBeku5tpPE2fOPLi+WHffIWbuh2tCjhyQhTBPMf5E9jDEH4FOmTYgYwbKwtQ==}
@@ -3389,7 +3390,7 @@ snapshots:
       '@tanstack/store': 0.11.2
       svelte: 5.57.3(@typescript-eslint/types@8.72.1)
 
-  '@tanstack/svelte-table@9.3.1(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
+  '@tanstack/svelte-table@9.3.2(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
     dependencies:
       '@tanstack/svelte-store': 0.12.3(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@tanstack/table-core': 9.3.1
